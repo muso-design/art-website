@@ -1,33 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Single-page (hash-routed) site: the homepage is the only indexable URL.
+     #/works, #/bio, #/contact are the same page to a crawler (fragments aren't
+     separate URLs), and the legal pages are intentionally noindex, so none of
+     those belong here. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://romanchystakhovskyi.com/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://romanchystakhovskyi.com/#/works</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://romanchystakhovskyi.com/#/bio</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://romanchystakhovskyi.com/#/contact</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://romanchystakhovskyi.com/impressum.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.1</priority>
-  </url>
-  <url>
-    <loc>https://romanchystakhovskyi.com/datenschutz.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.1</priority>
   </url>
 </urlset>
