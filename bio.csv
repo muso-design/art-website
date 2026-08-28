@@ -62,6 +62,7 @@
 "exhibitions_show","no","Show the Exhibitions dropdown even when empty? no = hidden until you have one. Flip to yes anytime."
 "# exhibition_1","2026 — Gallery Name, City","(uncomment & edit; adding any exhibition_N also shows the dropdown)"
 "collections_heading","Collections","Heading for the collections dropdown (clear to hide)"
+"collection_4","Vienna, Austria (Private collection)",
 "collection_1","Florence, Italy (Private collection)","A collection entry"
 "collection_2","Leipzig, Germany (Private collection)","A collection entry"
 "collection_3","Vincent Van Dyke Effects — LA, California, USA","A collection entry"
