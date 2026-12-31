@@ -18,9 +18,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 HTML = os.path.join(ROOT, 'index.html')
 OG_W, OG_H = 1200, 630
 
-def load_settings():
+def load_settings(name='settings.csv'):
     kv = {}
-    with open(os.path.join(ROOT, 'settings.csv'), newline='', encoding='utf-8-sig') as f:
+    with open(os.path.join(ROOT, name), newline='', encoding='utf-8-sig') as f:
         for row in csv.reader(f):
             if len(row) >= 2 and row[0].strip() and not row[0].strip().startswith('#'):
                 kv[row[0].strip()] = row[1].strip()
@@ -59,7 +59,7 @@ def ensure_share_jpg(src_rel):
 
 def main():
     s = load_settings()
-    html = open(HTML, encoding='utf-8').read()
+    html = open(HTML, encoding='utf-8', newline='').read()
 
     m = re.search(r"const SITE_URL='([^']+)'", html)
     site_url = (m.group(1) if m else '').rstrip('/')
@@ -94,19 +94,24 @@ def main():
         html, c = re.subn(pat, lambda mo, v=val: mo.group(1) + v + mo.group(2), html, count=1)
         n += c
 
+    # Instagram profile (from contact.csv) tells Google site + profile are one person.
+    ig = next((v for k, v in load_settings('contact.csv').items()
+               if k.startswith('item_link_') and 'instagram.com' in v.lower()), '')
+
     # JSON-LD Person — keep name/jobTitle/url/description in sync.
     def ld_repl(mo):
         try:
             data = json.loads(mo.group(2))
             data['name'] = name; data['jobTitle'] = role
             data['url'] = home_url; data['description'] = desc
+            data['sameAs'] = [ig] if ig else data.get('sameAs', [])
             return mo.group(1) + json.dumps(data, ensure_ascii=False) + mo.group(3)
         except Exception:
             return mo.group(0)
     html = re.sub(r'(<script type="application/ld\+json" id="ld-json">)(.*?)(</script>)',
                   ld_repl, html, count=1, flags=re.S)
 
-    open(HTML, 'w', encoding='utf-8').write(html)
+    open(HTML, 'w', encoding='utf-8', newline='').write(html)
     print(f'  baked SEO/share meta from settings.csv ({n} tags). title: {title!r}')
 
 if __name__ == '__main__':

@@ -9,7 +9,7 @@
 "site_name","Roman Chystakhovskyi","Your full name — shown in the navigation bar and footer"
 "site_role","Sculptor","Your professional title (used in the browser tab title)"
 "site_location","Leipzig, Germany","City and country shown in the footer"
-"site_year",2026,"Year shown in the copyright line  e.g.  © 2026"
+"site_year",,"Year shown in the copyright line. Leave EMPTY = always the current year (recommended)."
 "#",,
 "# ── SEO / LINK SHARING ───────────────────────────────────────────────────────",,
 "# Controls your Google/Bing result + the preview card when the link is shared",,
