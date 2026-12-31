@@ -435,6 +435,7 @@ picture{display:contents}
   align-items:center;gap:var(--lb-gallery-gap);
   padding:5em 0 8em
 }
+.lb-gallery:focus{outline:none}   /* focused by script so the keyboard scrolls the photos */
 .lb-gallery figure{margin:0;cursor:zoom-in}
 .lb-gallery-img{
   width:var(--lb-img-width);max-width:var(--lb-img-max);height:auto;display:block;
@@ -1232,7 +1233,7 @@ html.motion-kenburns .ss-slide:nth-child(even) img{animation-name:kenBurnsAlt}
   <button class="lb-prev" id="lb-prev" onclick="lbStep(-1)" aria-label="Previous work">&lt;</button>
   <button class="lb-next" id="lb-next" onclick="lbStep(1)" aria-label="Next work">&gt;</button>
   <div class="lb-dots" id="lb-dots"></div>
-  <div class="lb-gallery" id="lb-gallery"></div>
+  <div class="lb-gallery" id="lb-gallery" tabindex="-1" role="group" aria-label="Photos of this artwork"></div>
   <div class="lb-panel">
     <h2 class="lb-title" id="lb-title"></h2>
     <dl class="lb-meta"  id="lb-meta"></dl>
@@ -1293,7 +1294,8 @@ function setNavOpen(open){
     burger.setAttribute('aria-expanded',open?'true':'false');
     burger.setAttribute('aria-label',open?'Close menu':'Open menu');
   }
-  document.body.style.overflow=open?'hidden':'';
+  const lbOpen=document.getElementById('lightbox').classList.contains('open');
+  document.body.style.overflow=open||lbOpen?'hidden':'';
 }
 function initNavMenu(){
   const nav=document.getElementById('main-nav');
@@ -1303,6 +1305,14 @@ function initNavMenu(){
   // Close after choosing a page
   nav.querySelectorAll('.nav-links a[href^="#/"], #nav-name').forEach(a=>
     a.addEventListener('click',()=>setNavOpen(false)));
+  // Turning the phone sideways removes the hamburger: close the menu with it,
+  // otherwise the page behind stays locked and cannot scroll.
+  window.matchMedia('(min-width:701px)').addEventListener('change',e=>{
+    if(e.matches&&nav.classList.contains('nav-open'))setNavOpen(false);});
+  // Your name while already on the home page: back to the top
+  document.getElementById('nav-name').addEventListener('click',e=>{
+    if(currentPage!=='home'||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    e.preventDefault();window.scrollTo(0,0);});
   // Escape closes it
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('nav-open'))setNavOpen(false);});
 }
@@ -1431,7 +1441,7 @@ function navigate(page,skipPush){
     if(el)el.classList.toggle('active',p===page);
   });
   currentPage=page;
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,left:0,behavior:'instant'});   // not the CSS smooth scroll
   if(_leaving&&_leaving.id!=='page-'+page)_routeGhost(_leaving,_leaveScrollY);
   // Scroll-reveal: observe this page's items now that it's visible (Phase 4).
   {const _pg=document.getElementById('page-'+page);requestAnimationFrame(()=>_revealScan(_pg));}
@@ -1521,8 +1531,11 @@ function buildSlideshow(s){
   seq.forEach((d,i)=>{
     const sl=document.createElement('div');sl.className='ss-slide';
     if(d.pos)sl.style.setProperty('--ss-pos',d.pos);   // per-image vertical nudge (PC)
-    sl.innerHTML=pictureHTML(normPath(d.img),{alt:d.cap||'',sizes:SIZES.slideshow,fullOnDesktop:true,
-      loading:i===(loop?1:0)?'eager':'lazy',extra:'draggable="false"'});
+    // Only the first photo is requested now; the others wait in _pic (see fill).
+    // loading="lazy" is not enough: browsers fetch the neighbouring slides anyway.
+    const pic=pictureHTML(normPath(d.img),{alt:d.cap||'',sizes:SIZES.slideshow,fullOnDesktop:true,
+      loading:'eager',extra:'draggable="false"'});
+    if(i===(loop?1:0))sl.innerHTML=pic;else sl._pic=pic;
     if(d.cap){
       const c=document.createElement('div');c.className='slide-caption';
       // Caption becomes a door to the matching work (5.5): match caption text to
@@ -1577,7 +1590,7 @@ function buildSlideshow(s){
     wrap.addEventListener('mousemove',e=>{
       const r=wrap.getBoundingClientRect();if(!r.width)return;
       const x=(e.clientX-r.left)/r.width;
-      prevB.classList.toggle('show',x<0.35);if(x<0.35)warm(-1);
+      prevB.classList.toggle('show',x<0.35);
       nextB.classList.toggle('show',x>0.65);
     });
     wrap.addEventListener('mouseleave',()=>{prevB.classList.remove('show');nextB.classList.remove('show');});
@@ -1585,13 +1598,36 @@ function buildSlideshow(s){
 
   const rawIndex=()=>_ssW?Math.round(track.scrollLeft/_ssW):0;
   const realFromRaw=raw=>loop?(((raw-1)%n)+n)%n:Math.max(0,Math.min(n-1,raw));
-  // Fetch the neighbouring slide BEFORE it is needed: the hero photo gets the
-  // connection to itself, then the next one is ready by the time it slides in.
-  function warm(d){const el=track.children[(_ssW?rawIndex():1)+d],im=el&&el.querySelector('img');if(im)im.loading='eager';}
-  if(document.readyState==='complete')setTimeout(()=>warm(1),1200);
-  else window.addEventListener('load',()=>setTimeout(()=>warm(1),1200));
+  // Loading order: the first photo gets the connection to itself, then the next
+  // slide, then the previous one. fill() puts a waiting photo into its slide.
+  let heroDone=false;
+  function fill(i){
+    const el=track.children[i];
+    if(!el||!el._pic)return;
+    const pic=el._pic;el._pic='';el.insertAdjacentHTML('afterbegin',pic);
+    if(loop){if(i===0)fill(n);else if(i===n)fill(0);}   // same photo at both ends of the loop
+  }
+  const imgOf=i=>track.children[i]&&track.children[i].querySelector('img');
+  function whenLoaded(im,cb){
+    if(!im||im.complete)cb();
+    else ['load','error'].forEach(t=>im.addEventListener(t,cb,{once:true}));
+  }
+  function warm(){
+    if(!_ssW)return;                        // home page not on screen
+    const r=rawIndex();fill(r);
+    if(!heroDone)return;
+    fill(r+1);whenLoaded(imgOf(r+1),()=>fill(r-1));
+  }
+  track._fill=fill;
+  // Autoplay moves on only when the next photo has arrived, never to a blank slide.
+  track._nextReady=()=>{
+    if(!heroDone||!_ssW)return false;
+    const i=rawIndex()+1;fill(i);
+    const im=imgOf(i);return !im||im.complete;
+  };
+  whenLoaded(imgOf(loop?1:0),()=>{heroDone=true;warm();});
   function settle(){
-    warm(1);
+    warm();
     if(!loop||!_ssW)return;
     const raw=rawIndex();
     if(raw<=0)track.scrollLeft=n*_ssW;
@@ -1600,7 +1636,7 @@ function buildSlideshow(s){
   }
   let raf=false;
   track.addEventListener('scroll',()=>{
-    if(!raf){raf=true;requestAnimationFrame(()=>{raf=false;_ssReal=realFromRaw(rawIndex());ssIdx=_ssReal;
+    if(!raf){raf=true;requestAnimationFrame(()=>{raf=false;_ssReal=realFromRaw(rawIndex());ssIdx=_ssReal;warm();
       // Hint (5.4) dismisses permanently once the slide actually changes —
       // covers swipe, arrow and autoplay; immune to stray touch/pointer events.
       if(_ssReady&&_ssReal!==0)_ssDismissHint();});}
@@ -1608,10 +1644,10 @@ function buildSlideshow(s){
   },{passive:true});
   if('onscrollend' in window)track.addEventListener('scrollend',settle);
   // Pause autoplay while the visitor is swiping, resume shortly after
-  track.addEventListener('touchstart',()=>{if(ssTimer)clearInterval(ssTimer);ssTimer=null;},{passive:true});
+  track.addEventListener('touchstart',()=>{if(ssTimer)clearInterval(ssTimer);ssTimer=null;heroDone=true;warm();},{passive:true});
   track.addEventListener('touchend',()=>{clearTimeout(track._au);track._au=setTimeout(ssRestart,1400);},{passive:true});
 
-  function layout(){const nw=track.clientWidth;if(!nw||nw===_ssW)return;_ssW=nw;track.scrollLeft=(loop?_ssReal+1:_ssReal)*_ssW;}
+  function layout(){const nw=track.clientWidth;if(!nw||nw===_ssW)return;_ssW=nw;track.scrollLeft=(loop?_ssReal+1:_ssReal)*_ssW;warm();}
   if(window.ResizeObserver)new ResizeObserver(layout).observe(track);
   else window.addEventListener('resize',layout);
   requestAnimationFrame(layout);
@@ -1621,12 +1657,13 @@ function buildSlideshow(s){
 function ssGoTrack(dir){
   if(!_ssTrack||!_ssW)return;
   const raw=Math.round(_ssTrack.scrollLeft/_ssW);
+  _ssTrack._fill(raw+dir);
   _ssTrack.scrollTo({left:(raw+dir)*_ssW,behavior:'smooth'});
 }
 function ssRestart(){
   if(ssTimer)clearInterval(ssTimer);
   const still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(ssInterval>0&&_ssLoop&&!still)ssTimer=setInterval(()=>ssGoTrack(1),ssInterval);
+  if(ssInterval>0&&_ssLoop&&!still)ssTimer=setInterval(()=>{if(_ssTrack._nextReady())ssGoTrack(1);},ssInterval);
 }
 // Kept for the keyboard handler (arrow keys on the home page)
 function slideNext(){ssGoTrack(1);ssRestart();}
@@ -1773,6 +1810,7 @@ function slugify(str){
 // fromUrl = the address already points at this work (Back/Forward, shared link),
 // so we must NOT push another history entry — doing so trapped the Back button.
 let _lbReturn=null,_personLd='';
+function _focusGallery(){document.getElementById('lb-gallery').focus({preventScroll:true});}
 function openLb(i,fromUrl){
   const wasOpen=document.getElementById('lightbox').classList.contains('open');
   lbIdx=i;lbRender();
@@ -1787,11 +1825,13 @@ function openLb(i,fromUrl){
   const slug=w.id||slugify(w.title);
   if(!fromUrl)history.pushState({lb:1},'','#/works/'+slug);
 
-  /* Keyboard / screen readers: move into the artwork, keep the page behind out */
+  /* Keyboard / screen readers: move into the artwork, keep the page behind out.
+     Focus goes to the photos so Space / Page Down / arrows scroll them (on the
+     close button, Space would close the artwork). */
   if(!wasOpen){
     _lbReturn=document.activeElement;
     document.getElementById('main-content').inert=true;
-    document.querySelector('.lb-close').focus({preventScroll:true});
+    _focusGallery();
   }
 
   /* ── VisualArtwork JSON-LD (BRIEF §SEO) ─────────────────── */
@@ -1819,7 +1859,8 @@ function openLb(i,fromUrl){
   }
 }
 function closeLb(skipHash){
-  if(document.getElementById('lb-zoom').classList.contains('open'))closeZoom();
+  if(!skipHash&&_zoomPop){_closeAfterPop=true;return;}   // finish leaving the zoom first
+  if(document.getElementById('lb-zoom').classList.contains('open'))_hideZoom();
   const lbEl=document.getElementById('lightbox');
   const wasOpen=lbEl.classList.contains('open');
   lbEl.classList.remove('open');
@@ -1848,10 +1889,13 @@ function closeLb(skipHash){
   if(ldEl){ldEl.dataset.mode='person';if(_personLd)ldEl.textContent=_personLd;}
 }
 function lbStep(d){
+  if(_zoomPop)return;
   // Step within the active series filter so prev/next stays in the series.
   const act=_activeWorkIdxs();
   let pos=act.indexOf(lbIdx);if(pos<0)pos=0;
   lbIdx=act[(pos+d+act.length)%act.length];lbRender();
+  /* After a mouse click on an arrow, hand the keyboard back to the photos */
+  if(!document.activeElement.matches(':focus-visible'))_focusGallery();
   /* Update hash when navigating between works */
   const w=works[lbIdx];const slug=w.id||slugify(w.title);
   history.replaceState(history.state,'','#/works/'+slug);
@@ -1993,7 +2037,21 @@ function _preloadZoomNeighbors(idx){
   });
 }
 
-function openZoom(idx){
+// The zoom view has its own history entry, so Back closes only the zoom.
+// state.zoom = photo number (from 1). fromUrl = the entry already exists.
+let _zoomPop=false,_closeAfterPop=false;   // a zoom entry is being stepped out of
+function _syncZoom(){
+  _zoomPop=false;
+  if(_closeAfterPop){_closeAfterPop=false;closeLb();return;}
+  const z=(history.state&&history.state.zoom)||0;
+  const open=document.getElementById('lb-zoom').classList.contains('open');
+  if(!z&&open)_hideZoom();
+  else if(z&&!open&&document.getElementById('lightbox').classList.contains('open'))
+    openZoom(Math.min(z,_zoomImgs.length)-1,true);
+}
+function openZoom(idx,fromUrl){
+  if(_zoomPop)return;
+  if(!fromUrl)history.pushState(Object.assign({},history.state,{zoom:idx+1}),'',location.href);
   _zoomImgIdx=idx;
   _zoom.zoomed=false;_zoom.scale=0;_zoom.tx=0;_zoom.ty=0;
   _zoom.swipeReady=false;_zoom.swipeDir=0;_zoom.swipeOffset=0;_zoom.swipeNextIdx=-1;
@@ -2015,11 +2073,17 @@ function openZoom(idx){
 }
 
 function closeZoom(){
+  if(!document.getElementById('lb-zoom').classList.contains('open'))return;
+  _hideZoom();
+  if(history.state&&history.state.zoom){_zoomPop=true;history.back();}
+}
+function _hideZoom(){
   cleanupZoomInteraction();
   const ov=document.getElementById('lb-zoom');
   ov.classList.remove('open');
   ov.style.opacity='';ov.style.transition='';
   document.getElementById('main-nav').style.display='';
+  _focusGallery();
 }
 
 function _updateZoomNav(){
@@ -3122,7 +3186,7 @@ function handleHash(hash){
 }
 
 window.addEventListener('hashchange',()=>handleHash(location.hash));
-window.addEventListener('popstate',()=>handleHash(location.hash));
+window.addEventListener('popstate',()=>{handleHash(location.hash);_syncZoom();});
 
 // ═══════════════════════════════════════════════════════════
 // AUTO-HIDE CHROME ON SCROLL — nav slides into the top edge,
@@ -3368,6 +3432,7 @@ async function init(){
     /* Read hash before showing UI so the correct page/work is open first */
     if(location.hash&&location.hash.length>1){
       handleHash(location.hash);
+      _syncZoom();   // page reloaded inside the zoom view
     }else{
       navigate('home');
     }
