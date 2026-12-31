@@ -1,0 +1,8 @@
+# GitHub Pages: files that belong to the project but not on the public website.
+exclude:
+  - MANUAL.md
+  - BRIEF.md
+  - deploy.bat
+  - serve.bat
+  - scripts
+  - fonts/README.md

@@ -30,12 +30,19 @@ def natkey(name):
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', name)]
 
 
+def is_small_copy(name, names):
+    """True for the automatic small versions (foo_w800.webp) of a photo in the folder."""
+    m = re.fullmatch(r'(.+)_w\d+\.(?:webp|jpg|avif)', name, re.I)
+    return bool(m) and any(os.path.splitext(n)[0] == m.group(1) for n in names)
+
+
 def list_folder(folder):
     path = os.path.join(IMG, folder)
     if not os.path.isdir(path):
         print(f'  (no such folder: images/{folder})')
         return
     files = [f for f in os.listdir(path) if f.lower().endswith(EXTS)]
+    files = [f for f in files if not is_small_copy(f, files)]
     files.sort(key=natkey)
     if not files:
         print(f'  (no images in images/{folder})')

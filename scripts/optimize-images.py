@@ -51,7 +51,7 @@ QUALITY = 80
 
 # ── Pillow + AVIF detection ────────────────────────────────────────────
 try:
-    from PIL import Image
+    from PIL import Image, ImageOps
 except ImportError:
     sys.stderr.write(
         'ERROR: Pillow is not installed. Responsive images cannot be generated.\n'
@@ -132,6 +132,10 @@ def main():
         try:
             with Image.open(src_abs) as im:
                 im.load()
+                # Phones save portrait photos lying down plus a "rotate me" note.
+                # Browsers follow the note, so the small copies must be upright too.
+                if im.getexif().get(0x0112, 1) != 1:
+                    im = ImageOps.exif_transpose(im)
                 ow, oh = im.size
                 src_size = os.path.getsize(src_abs)
                 src_bytes += src_size

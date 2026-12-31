@@ -14,7 +14,8 @@ python scripts/get-font.py "Josefin Sans"
 
 Use any family name from https://fonts.google.com (exact spelling). The script:
 
-1. downloads the woff2 files into this folder,
+1. downloads the woff2 files into this folder (one file per style if the font is
+   "variable", because that single file holds every weight),
 2. regenerates `../fonts.css`,
 3. prints the value to put in `settings.csv`.
 

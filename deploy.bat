@@ -8,6 +8,11 @@ echo Validating content...
 python scripts\validate-csv.py
 if errorlevel 1 goto :err_validate
 
+:: ── Step 1a: remove hidden GPS / place data from photos ────────────────
+echo.
+python scripts\strip-location.py
+if errorlevel 1 goto :err_location
+
 :: ── Step 1b: generate responsive image variants (BRIEF §Performance) ───
 echo.
 echo Optimizing images...
@@ -18,6 +23,7 @@ if errorlevel 1 goto :err_optimize
 echo.
 echo Baking SEO + link-preview tags...
 python scripts\build-meta.py
+if errorlevel 1 goto :err_meta
 
 :: ── Step 2: check git identity ─────────────────────────────────────────
 git config user.email >nul 2>&1
@@ -51,6 +57,19 @@ exit /b 0
 :err_validate
 echo.
 echo Deploy aborted — fix the CSV errors above first.
+pause
+exit /b 1
+
+:err_location
+echo.
+echo Deploy aborted - a file could reveal where it was taken (see the message above).
+echo Nothing was uploaded. Fix or remove that file, then run deploy.bat again.
+pause
+exit /b 1
+
+:err_meta
+echo.
+echo Deploy aborted - the search and link-preview tags could not be written (see above).
 pause
 exit /b 1
 

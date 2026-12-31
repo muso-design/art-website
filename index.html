@@ -44,7 +44,7 @@
 <meta name="twitter:image" id="tw-image" content="https://romanchystakhovskyi.com/images/og-image.jpg">
 
 <!-- Hero preload — set by applySettings() once settings.csv is loaded -->
-<link rel="preload" id="hero-preload" as="image" href="" fetchpriority="high">
+<link id="hero-preload" as="image" fetchpriority="high">
 
 <!-- JSON-LD Person schema — updated by JS (BRIEF §SEO) -->
 <script type="application/ld+json" id="ld-json">{"@context": "https://schema.org", "@type": "Person", "name": "Roman Chystakhovskyi", "jobTitle": "Sculptor", "url": "https://romanchystakhovskyi.com/", "description": "Portfolio of Roman Chystakhovskyi - figurative sculptor working at the intersection of physical and digital material. Leipzig, Germany.", "sameAs": ["https://www.instagram.com/roman_chistahovskiy/"]}</script>
@@ -128,6 +128,7 @@ nav{
 }
 /* Slides up into the top edge when scrolling down (see onScroll) */
 nav.nav-hidden{transform:translateY(-100%)}
+nav.nav-hidden:has(:focus-visible){transform:none}   /* reached with the Tab key */
 nav.dark{
   background:var(--bg); /* fallback for browsers without color-mix */
   background:color-mix(in srgb,var(--bg) 80%,transparent);
@@ -230,7 +231,8 @@ nav.light .nav-burger{color:#ffffff}
 .ss-slide img{width:100%;height:100%;object-fit:cover;object-position:var(--ss-pos,50% 50%);display:block}
 .slide-caption{
   position:absolute;bottom:48px;left:var(--page-padding);
-  color:rgba(255,255,255,0.6);font-size:12px;letter-spacing:0.1em;
+  color:rgba(255,255,255,0.95);font-size:12px;letter-spacing:0.1em;
+  text-shadow:0 0 3px rgba(0,0,0,0.55),0 1px 14px rgba(0,0,0,0.6);   /* readable on pale sculpture */
   text-transform:uppercase;z-index:5
 }
 /* Caption-as-door (5.5): inherits the caption's look, generous tap target via
@@ -473,10 +475,14 @@ picture{display:contents}
 /* Close button — 3× size, sits below nav */
 .lb-close{
   position:fixed;top:90px;right:40px;background:none;border:none;
-  color:var(--text);font-size:72px;cursor:pointer;opacity:0.22;z-index:202;
-  line-height:1;padding:0;font-family:var(--font)
+  color:var(--text);font-size:72px;cursor:pointer;opacity:0.6;z-index:202;
+  line-height:1;padding:0;font-family:var(--font);
+  min-width:44px;min-height:44px;transition:opacity 0.2s   /* comfortable to tap */
 }
 .lb-close:hover{opacity:0.9}
+/* The x is drawn as two thin lines, matching the arrows; font-size sets its size */
+.lb-close,.lb-zoom-close{display:flex;align-items:center;justify-content:center;height:1em}
+.lb-close svg,.lb-zoom-close svg{width:max(0.34em,18px);height:max(0.34em,18px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 
 .lb-title{
   font-family:var(--font-display,var(--font));
@@ -523,6 +529,7 @@ picture{display:contents}
   z-index:210;overflow:hidden
 }
 .lb-zoom.open{display:block}
+.lb-zoom:focus{outline:none}
 .lb-zoom-wrap{
   position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
@@ -533,9 +540,10 @@ picture{display:contents}
   pointer-events:none;transform-origin:center center;will-change:transform
 }
 .lb-zoom-close{
-  position:absolute;top:24px;right:40px;background:none;border:none;
-  color:var(--text);font-size:48px;cursor:pointer;opacity:0.28;z-index:211;
-  line-height:1;padding:0;font-family:var(--font)
+  position:absolute;top:24px;right:30px;background:none;border:none;
+  color:var(--text);font-size:48px;cursor:pointer;opacity:0.6;z-index:211;
+  line-height:1;padding:0;font-family:var(--font);
+  min-width:44px;min-height:44px;transition:opacity 0.2s
 }
 .lb-zoom-close:hover{opacity:0.9}
 /* Main lightbox: prev/next work arrows */
@@ -543,7 +551,7 @@ picture{display:contents}
   position:fixed;top:50%;transform:translateY(-50%);
   background:none;border:none;color:var(--text);
   font-size:72px;font-weight:300;line-height:1;
-  cursor:pointer;opacity:0.14;z-index:202;
+  cursor:pointer;opacity:0.5;z-index:202;
   padding:20px 28px;letter-spacing:-0.04em;
   transition:opacity 0.2s;font-family:var(--font);
   user-select:none
@@ -571,7 +579,7 @@ picture{display:contents}
   position:absolute;top:50%;transform:translateY(-50%);
   background:none;border:none;color:var(--text);
   font-size:72px;font-weight:300;line-height:1;letter-spacing:-0.04em;
-  cursor:pointer;opacity:0.18;
+  cursor:pointer;opacity:0.5;
   z-index:211;padding:20px 32px;
   transition:opacity 0.2s;font-family:var(--font);
   user-select:none
@@ -792,6 +800,7 @@ picture{display:contents}
 }
 /* Slides down into the bottom edge when scrolling down (see onScroll) */
 .site-footer.footer-hidden{transform:translateY(100%)}
+.site-footer.footer-hidden:has(:focus-visible){transform:none}   /* reached with the Tab key */
 .footer-legal{display:flex;gap:24px}
 .footer-legal a{
   color:var(--mid);text-decoration:none;font-size:11px;font-weight:500;
@@ -963,7 +972,7 @@ html.motion-kenburns .ss-slide:nth-child(even) img{animation-name:kenBurnsAlt}
   .lb-title{font-size:17px}
   .lb-meta,.lb-description{display:none!important}
   .lb-inquire{padding:8px 18px;font-size:12px;align-self:center}
-  .lb-close{top:58px;font-size:48px;right:24px}
+  .lb-close{top:58px;font-size:48px;right:14px}
   .lb-totop{bottom:66px}
 }
 
@@ -1088,7 +1097,7 @@ html.motion-kenburns .ss-slide:nth-child(even) img{animation-name:kenBurnsAlt}
   .lb-compact span{display:inline-block;white-space:nowrap}
   .lb-description{margin-top:12px;padding-top:11px;border-top:1px solid var(--border);font-size:15px;line-height:1.5;text-align:left!important}
   .lb-inquire{margin-top:16px;align-self:flex-start!important}
-  .lb-close{position:fixed;font-size:40px;top:72px;right:20px}
+  .lb-close{position:fixed;font-size:40px;top:70px;right:8px}
   .lb-dot{width:9px;height:9px}
   .lb-totop{bottom:18px}
 
@@ -1229,7 +1238,7 @@ html.motion-kenburns .ss-slide:nth-child(even) img{animation-name:kenBurnsAlt}
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-  <button class="lb-close" onclick="closeLb()" aria-label="Close lightbox">&#215;</button>
+  <button class="lb-close" onclick="closeLb()" aria-label="Close artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button>
   <button class="lb-prev" id="lb-prev" onclick="lbStep(-1)" aria-label="Previous work">&lt;</button>
   <button class="lb-next" id="lb-next" onclick="lbStep(1)" aria-label="Next work">&gt;</button>
   <div class="lb-dots" id="lb-dots"></div>
@@ -1245,10 +1254,10 @@ html.motion-kenburns .ss-slide:nth-child(even) img{animation-name:kenBurnsAlt}
   <button class="lb-totop" id="lb-totop" type="button" aria-label="Back to top" tabindex="-1">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14"/><path d="M12 20V10.5"/><path d="M7.5 15l4.5-4.5 4.5 4.5"/></svg>
   </button>
-  <div class="lb-zoom" id="lb-zoom">
-    <button class="lb-zoom-close" onclick="closeZoom()">&#215;</button>
-    <button class="lb-zoom-prev" id="lb-zoom-prev" onclick="prevZoomImg()">&lt;</button>
-    <button class="lb-zoom-next" id="lb-zoom-next" onclick="nextZoomImg()">&gt;</button>
+  <div class="lb-zoom" id="lb-zoom" role="dialog" aria-modal="true" aria-label="Enlarged photo" tabindex="-1">
+    <button class="lb-zoom-close" onclick="closeZoom()" aria-label="Close enlarged photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button>
+    <button class="lb-zoom-prev" id="lb-zoom-prev" onclick="prevZoomImg()" aria-label="Previous photo">&lt;</button>
+    <button class="lb-zoom-next" id="lb-zoom-next" onclick="nextZoomImg()" aria-label="Next photo">&gt;</button>
     <div class="lb-zoom-wrap" id="lb-zoom-wrap">
       <img id="lb-zoom-img" src="" alt="">
       <img id="lb-zoom-img2" src="" alt="">
@@ -1515,7 +1524,7 @@ function buildSlideshow(s){
   const captionLinks=_yes(s.slideshow_caption_links,true);  // 5.5 captions → works
   const showHint=_yes(s.slideshow_hint,true);               // 5.4 first-slide hint
   ssSlides=[];
-  for(let n=1;s['slideshow_'+n];n++)
+  for(const n of numbered(s,'slideshow_'))
     ssSlides.push({img:s['slideshow_'+n],cap:s['slideshow_caption_'+n]||'',pos:(s['slideshow_position_'+n]||'').trim()});
   if(!ssSlides.length)return;
   const n=ssSlides.length;_ssN=n;_ssLoop=n>1;const loop=_ssLoop;
@@ -1530,6 +1539,8 @@ function buildSlideshow(s){
   track.className='ss-track';track.id='ss-track';
   seq.forEach((d,i)=>{
     const sl=document.createElement('div');sl.className='ss-slide';
+    const clone=loop&&(i===0||i===seq.length-1);
+    if(clone)sl.setAttribute('aria-hidden','true');
     if(d.pos)sl.style.setProperty('--ss-pos',d.pos);   // per-image vertical nudge (PC)
     // Only the first photo is requested now; the others wait in _pic (see fill).
     // loading="lazy" is not enough: browsers fetch the neighbouring slides anyway.
@@ -1545,6 +1556,7 @@ function buildSlideshow(s){
       if(captionLinks){const cs=slugify(d.cap);wi=works.findIndex(w=>slugify(w.title)===cs);}
       if(captionLinks&&wi>=0){
         const a=document.createElement('a');a.className='slide-caption-link';
+        if(clone)a.tabIndex=-1;
         a.href='#/works/'+(works[wi].id||slugify(works[wi].title));
         a.textContent=d.cap;
         const idx=wi;
@@ -1803,16 +1815,27 @@ function _activeWorkIdxs(){
   return f.length?f:all;
 }
 
+// Numbers of the filled-in rows prefix_1, prefix_2, … in order. Empty or deleted
+// rows are skipped, so clearing slide 2 doesn't hide slides 3, 4 and 5.
+function numbered(o,prefix){
+  return Object.keys(o).filter(k=>k.startsWith(prefix)&&/^[1-9]\d*$/.test(k.slice(prefix.length))
+      &&String(o[k]||'').trim())
+    .map(k=>+k.slice(prefix.length)).sort((a,b)=>a-b);
+}
 function slugify(str){
   return(str||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 }
 
 // fromUrl = the address already points at this work (Back/Forward, shared link),
 // so we must NOT push another history entry — doing so trapped the Back button.
-let _lbReturn=null,_personLd='';
+let _lbReturn=null,_personLd='',_lbTitle='';
 function _focusGallery(){document.getElementById('lb-gallery').focus({preventScroll:true});}
+function _behindInert(on){   // the page behind an open artwork can't be reached with Tab
+  document.querySelectorAll('#main-content,#site-footer,.skip-link').forEach(el=>{el.inert=on;});
+}
 function openLb(i,fromUrl){
   const wasOpen=document.getElementById('lightbox').classList.contains('open');
+  if(!wasOpen)_lbTitle=document.title;
   lbIdx=i;lbRender();
   document.getElementById('lightbox').classList.add('open');
   document.body.style.overflow='hidden';
@@ -1830,7 +1853,7 @@ function openLb(i,fromUrl){
      close button, Space would close the artwork). */
   if(!wasOpen){
     _lbReturn=document.activeElement;
-    document.getElementById('main-content').inert=true;
+    _behindInert(true);
     _focusGallery();
   }
 
@@ -1865,7 +1888,8 @@ function closeLb(skipHash){
   const wasOpen=lbEl.classList.contains('open');
   lbEl.classList.remove('open');
   if(wasOpen){
-    document.getElementById('main-content').inert=false;
+    _behindInert(false);
+    if(_lbTitle)document.title=_lbTitle;
     if(_lbReturn&&_lbReturn.isConnected)_lbReturn.focus({preventScroll:true});
     _lbReturn=null;
   }
@@ -1903,6 +1927,7 @@ function lbStep(d){
 
 function lbRender(){
   const w=works[lbIdx];
+  document.title=w.title+' — '+(document.getElementById('nav-name').textContent||'Roman Chystakhovskyi');
   const gallery=document.getElementById('lb-gallery');
   const lb=document.getElementById('lightbox');
   gallery.innerHTML='';
@@ -1950,6 +1975,13 @@ function lbRender(){
       extra:`decoding="async" data-idx="${i}" onerror="this.classList.add('error')"`});
     const img=fig.querySelector('img');
     const imgIdx=i;img.onclick=()=>openZoom(imgIdx);
+    // Keyboard: Tab to a photo, Enter or Space enlarges it
+    img.tabIndex=0;img.setAttribute('role','button');
+    img.setAttribute('aria-label','Enlarge photo '+(i+1)+' of '+srcs.length+': '+w.title);
+    img.onkeydown=e=>{
+      if(e.key!=='Enter'&&e.key!==' ')return;
+      e.preventDefault();_zoomByKey=true;openZoom(imgIdx);
+    };
     gallery.appendChild(fig);
     imgs.push(img);
   });
@@ -2040,6 +2072,11 @@ function _preloadZoomNeighbors(idx){
 // The zoom view has its own history entry, so Back closes only the zoom.
 // state.zoom = photo number (from 1). fromUrl = the entry already exists.
 let _zoomPop=false,_closeAfterPop=false;   // a zoom entry is being stepped out of
+let _zoomByKey=false;      // opened from the keyboard: focus goes back to the photo
+let _zoomFinish=null;      // completes a running slide at once (quick arrow presses)
+function _zoomInert(on){   // while enlarged, Tab stays inside the zoom view
+  [...document.getElementById('lightbox').children].forEach(el=>{if(el.id!=='lb-zoom')el.inert=on;});
+}
 function _syncZoom(){
   _zoomPop=false;
   if(_closeAfterPop){_closeAfterPop=false;closeLb();return;}
@@ -2066,8 +2103,9 @@ function openZoom(idx,fromUrl){
   img2.style.visibility='hidden';img2.style.transition='';
   img2.style.transform='translate(-50%,-50%) translateX(100vw)';
   applyZoomTransform();
-  document.getElementById('lb-zoom').classList.add('open');
+  overlayEl.classList.add('open');
   document.getElementById('main-nav').style.display='none';
+  _zoomInert(true);overlayEl.focus({preventScroll:true});
   _updateZoomNav();
   initZoomInteraction();
 }
@@ -2078,12 +2116,16 @@ function closeZoom(){
   if(history.state&&history.state.zoom){_zoomPop=true;history.back();}
 }
 function _hideZoom(){
+  if(_zoomFinish)_zoomFinish();
   cleanupZoomInteraction();
   const ov=document.getElementById('lb-zoom');
   ov.classList.remove('open');
   ov.style.opacity='';ov.style.transition='';
   document.getElementById('main-nav').style.display='';
-  _focusGallery();
+  _zoomInert(false);
+  const back=_zoomByKey&&document.querySelectorAll('.lb-gallery-img')[_zoomImgIdx];
+  _zoomByKey=false;
+  if(back)back.focus({preventScroll:true});else _focusGallery();
 }
 
 function _updateZoomNav(){
@@ -2094,8 +2136,8 @@ function _updateZoomNav(){
   if(next){next.style.display=show?'':'none';next.disabled=(_zoomImgIdx===_zoomImgs.length-1);}
   _preloadZoomNeighbors(_zoomImgIdx);   // warm the next/prev image for smooth swipes
 }
-function prevZoomImg(){if(_zoomImgIdx>0)_goToZoomImg(_zoomImgIdx-1,true);}
-function nextZoomImg(){if(_zoomImgIdx<_zoomImgs.length-1)_goToZoomImg(_zoomImgIdx+1,true);}
+function prevZoomImg(){if(_zoomFinish)_zoomFinish();if(_zoomImgIdx>0)_goToZoomImg(_zoomImgIdx-1,true);}
+function nextZoomImg(){if(_zoomFinish)_zoomFinish();if(_zoomImgIdx<_zoomImgs.length-1)_goToZoomImg(_zoomImgIdx+1,true);}
 
 function _goToZoomImg(idx,animated){
   if(idx<0||idx>=_zoomImgs.length)return;
@@ -2116,7 +2158,9 @@ function _goToZoomImg(idx,animated){
     _zoom.tx=dir*window.innerWidth;
     applyZoomTransform(); // img1 slides out
     img2.style.transform='translate(-50%,-50%) translateX(0)'; // img2 slides in
-    setTimeout(()=>{
+    let timer=0;
+    _zoomFinish=()=>{
+      clearTimeout(timer);_zoomFinish=null;
       img1.style.transition='';img2.style.transition='';
       img2.style.visibility='hidden';
       img2.style.transform='translate(-50%,-50%) translateX(100vw)';
@@ -2125,7 +2169,8 @@ function _goToZoomImg(idx,animated){
       img1.src=nd.src;img1.alt=nd.alt;
       _zoom.tx=0;applyZoomTransform();
       _updateZoomNav();_syncGalleryScroll();
-    },320);
+    };
+    timer=setTimeout(_zoomFinish,320);
   }else{
     _zoomImgIdx=idx;
     const d=_zoomImgs[idx]||{src:'',alt:''};
@@ -2502,12 +2547,13 @@ function cleanupZoomInteraction(){
 function renderBio(bio,s){
   // ── Paragraphs ──────────────────────────────────────────────────
   const paras=[];
-  for(let i=1;bio['bio_'+i];i++)paras.push(bio['bio_'+i]);
+  const paraNos=numbered(bio,'bio_');
+  paraNos.forEach(i=>paras.push(bio['bio_'+i]));
 
   // ── Flexible images (placement / ratio / rotation / width / caption) ──
   const PLACEMENTS=['full','wide','center','left','right'];
   const imgs=[];
-  for(let i=1;bio['image_'+i];i++){
+  for(const i of numbered(bio,'image_')){
     let pl=(bio['image_'+i+'_placement']||'full').toLowerCase().trim();
     if(!PLACEMENTS.includes(pl))pl='full';
     imgs.push({
@@ -2530,7 +2576,7 @@ function renderBio(bio,s){
     if(im.after==='top'||im.after==='0')return 0;
     if(im.after===''||im.after==='bottom')return paras.length;
     const n=parseInt(im.after,10);
-    return isNaN(n)?paras.length:Math.max(0,Math.min(paras.length,n));
+    return isNaN(n)?paras.length:paraNos.filter(k=>k<=n).length;   // n = the number in bio_n
   }
   function figHTML(im){
     const style=[];
@@ -2561,7 +2607,7 @@ function renderBio(bio,s){
 
   // ── Facts (born / based / materials) ────────────────────────────
   let det='';
-  for(let i=1;bio['detail_label_'+i];i++)
+  for(const i of numbered(bio,'detail_label_'))
     det+=`<div><dt>${esc(bio['detail_label_'+i])}</dt><dd>${esc(bio['detail_value_'+i]||'')}</dd></div>`;
   document.getElementById('bio-details').innerHTML=det;
 
@@ -2613,7 +2659,7 @@ function renderProcess(bio){
   if(!wrap)return;
   const norm=s=>normPath(s).replace(/^images\//i,'images/');
   const items=[];
-  for(let i=1;bio['process_'+i];i++){
+  for(const i of numbered(bio,'process_')){
     const src=norm(bio['process_'+i]);
     if(src)items.push({src,cap:(bio['process_caption_'+i]||'').trim()});
   }
@@ -2706,7 +2752,7 @@ function renderProcess(bio){
 function renderContact(c,s){
   document.getElementById('contact-intro').textContent=c.intro||'';
   const list=document.getElementById('contact-list');list.innerHTML='';
-  for(let i=1;c['item_label_'+i];i++){
+  for(const i of numbered(c,'item_label_')){
     const label=c['item_label_'+i],val=c['item_value_'+i]||'',link=c['item_link_'+i]||'';
     list.innerHTML+=`<li>
       <span class="contact-label">${esc(label)}</span>
@@ -2718,7 +2764,7 @@ function renderContact(c,s){
   const navIg=document.getElementById('nav-instagram');
   if(navIg){
     let igUrl='';
-    for(let i=1;c['item_link_'+i];i++){if(/instagram\.com/i.test(c['item_link_'+i])){igUrl=c['item_link_'+i];break;}}
+    for(const i of numbered(c,'item_link_')){if(/instagram\.com/i.test(c['item_link_'+i])){igUrl=c['item_link_'+i];break;}}
     const li=navIg.closest('.nav-ig-item');
     if(igUrl){navIg.href=igUrl;if(li)li.style.removeProperty('display');}
     else if(li)li.style.display='none';
@@ -2978,10 +3024,11 @@ function applySettings(s){
      imagesrcset/imagesizes so the browser fetches a right-sized hero; browsers
      that can't decode that type simply skip the preload. With no variants,
      fall back to preloading the plain original (previous behaviour). */
-  if(s.slideshow_1){
+  const firstSlide=numbered(s,'slideshow_')[0];
+  if(firstSlide){
     const preload=document.getElementById('hero-preload');
     if(preload){
-      const src=normPath(s.slideshow_1);
+      const src=normPath(s['slideshow_'+firstSlide]);
       const v=VARIANTS[src];
       const fmt=(v&&v.avif&&v.avif.length)?'avif':((v&&v.webp&&v.webp.length)?'webp':'');
       let mob=document.getElementById('hero-preload-mobile');
@@ -2991,15 +3038,15 @@ function applySettings(s){
         // scoped preloads so neither device double-fetches.
         preload.setAttribute('media','(min-width:1024px)');
         preload.removeAttribute('imagesrcset');preload.removeAttribute('type');preload.removeAttribute('imagesizes');
-        preload.href=src;
-        if(!mob){mob=document.createElement('link');mob.id='hero-preload-mobile';mob.rel='preload';mob.as='image';mob.setAttribute('fetchpriority','high');document.head.appendChild(mob);}
+        preload.href=src;preload.rel='preload';
+        if(!mob){mob=document.createElement('link');mob.id='hero-preload-mobile';mob.as='image';mob.setAttribute('fetchpriority','high');document.head.appendChild(mob);}
         mob.setAttribute('media','(max-width:1023.98px)');
         mob.setAttribute('type','image/'+fmt);
         mob.setAttribute('imagesrcset',v[fmt].map(w=>variantPath(src,w,fmt)+' '+w+'w').join(', '));
-        mob.setAttribute('imagesizes','100vw');
+        mob.setAttribute('imagesizes','100vw');mob.rel='preload';   // last: starts the download
       }else{
         preload.removeAttribute('media');preload.removeAttribute('imagesrcset');preload.removeAttribute('type');
-        preload.href=src;
+        preload.href=src;preload.rel='preload';
         if(mob)mob.remove();
       }
     }
@@ -3377,6 +3424,36 @@ window.addEventListener('scroll',()=>{
   });
   // Reset when a (new) artwork opens.
   window._lbTotopReset=()=>{lastY=0;btn.classList.remove('show');};
+})();
+
+// ═══════════════════════════════════════════════════════════
+// MOUSE WHEEL over the artwork's text, x or arrows scrolls the photos (PC)
+// ═══════════════════════════════════════════════════════════
+(function(){
+  const lb=document.getElementById('lightbox'),g=document.getElementById('lb-gallery');
+  let goal=0,raf=0;
+  function step(){
+    const d=goal-g.scrollTop;
+    if(Math.abs(d)<2){g.scrollTop=goal;raf=0;return;}
+    const was=g.scrollTop;g.scrollTop=was+(d>0?Math.max(1,d*0.22):Math.min(-1,d*0.22));
+    raf=g.scrollTop===was?0:requestAnimationFrame(step);
+  }
+  const stop=()=>{if(raf)cancelAnimationFrame(raf);raf=0;};
+  g.addEventListener('wheel',stop,{passive:true});
+  document.addEventListener('keydown',stop);
+  lb.addEventListener('wheel',e=>{
+    if(e.ctrlKey||!e.deltaY||e.target.closest('#lb-gallery,#lb-zoom'))return;
+    const max=g.scrollHeight-g.clientHeight;
+    if(max<=0)return;                              // phones: the whole view scrolls itself
+    const p=e.target.closest('.lb-panel');         // long text: scroll the text first
+    if(p&&(e.deltaY>0?p.scrollTop+p.clientHeight<p.scrollHeight-1:p.scrollTop>0)
+       &&getComputedStyle(p).overflowY==='auto')return;
+    e.preventDefault();
+    const d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?g.clientHeight:1);
+    if(Math.abs(d)<50||window.matchMedia('(prefers-reduced-motion:reduce)').matches){stop();g.scrollTop+=d;return;}   // trackpads are smooth already
+    goal=Math.max(0,Math.min(max,(raf?goal:g.scrollTop)+d));
+    if(!raf)raf=requestAnimationFrame(step);
+  },{passive:false});
 })();
 
 // ═══════════════════════════════════════════════════════════

@@ -94,8 +94,17 @@ def main():
         elif key not in chosen:
             chosen[key] = f
 
+    # Variable fonts: Google lists the same file for every weight. Keep it once and
+    # declare the whole weight range, so visitors download it only once.
+    by_file = {}
+    for (weight, style), f in chosen.items():
+        by_file.setdefault((style, f['url']), []).append(weight)
+
     rules = []
-    for (weight, style), f in sorted(chosen.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+    for (style, _url), weights in sorted(by_file.items()):
+        weights.sort(key=int)
+        weight, f = weights[0], chosen[(weights[0], style)]
+        span = weight if len(weights) == 1 else f'{weights[0]} {weights[-1]}'
         suffix = f'{weight}{"i" if style == "italic" else ""}'
         fname = f'{slug}-{suffix}.woff2'
         print(f'  downloading {fname}')
@@ -107,7 +116,7 @@ def main():
             continue
         rules.append(
             f'@font-face{{font-family:"{family}";font-style:{style};'
-            f'font-weight:{weight};font-display:swap;'
+            f'font-weight:{span};font-display:swap;'
             f'src:url("fonts/{fname}") format("woff2")}}')
 
     # Preserve any hand-added @font-face blocks (e.g. a display font) that live

@@ -14,7 +14,7 @@ To preview locally: double-click `serve.bat`, then open http://localhost:8080.
 |---|---|
 | `settings.csv` | Colors, fonts, sizes, spacing, slideshow images, site name |
 | `works.csv` | Every artwork — one row per piece |
-| `bio.csv` | Bio page text, paragraphs, portrait photo, details sidebar |
+| `bio.csv` | Bio page text, photos, facts, education, collections, studio slideshow |
 | `contact.csv` | Contact page intro text and contact list items |
 | `images/` | All your image files go here |
 | `serve.bat` | Double-click to start a local preview server |
@@ -42,7 +42,7 @@ Open any `.csv` file in **Excel** or **Google Sheets** (drag and drop it).
 
 | Column | What to write |
 |---|---|
-| `id` | Any unique code for yourself, not shown on site. E.g. `002` |
+| `id` | A short unique code, e.g. `21`. It is part of the artwork's web address (`…/#/works/21`), so **don't change it later** — links you already shared would stop working |
 | `title` | Artwork title |
 | `series` | Series name — leave empty if none |
 | `year` | Year created |
@@ -51,11 +51,15 @@ Open any `.csv` file in **Excel** or **Google Sheets** (drag and drop it).
 | `description` | Optional longer text shown in the lightbox. Can be multiple sentences. |
 | `image` | Path to the image. E.g. `images/mywork.webp` |
 | `available` | `Available` / `Sold` / `NFS` / `On loan` — or leave empty |
+| `more_images` | More photos of the piece, separated by a vertical bar: `images/a.jpg \| images/b.jpg` |
+| `hover_image` | Optional second photo shown on a computer when the mouse is over the artwork in the gallery |
 
 4. Put the image file in the `images/` folder
 5. Save the CSV and run `deploy.bat`
 
-**Image tips:** WebP or JPEG, 2000px on the longest side, 80% quality. Use [squoosh.app](https://squoosh.app) to compress before uploading.
+**Many photos of one piece?** Put them in their own folder, e.g. `images/too_much/`, and run `python scripts/scan-images.py too_much`. It prints the finished list for the `more_images` cell.
+
+**Image tips:** WebP or JPEG, about 3000px on the longest side. You don't need to shrink photos yourself: `deploy.bat` makes the smaller copies. iPhone HEIC photos don't work on websites, so export them as JPEG first.
 
 ---
 
@@ -64,7 +68,7 @@ Open any `.csv` file in **Excel** or **Google Sheets** (drag and drop it).
 Open `settings.csv`. Find the `slideshow_1` row — it already has the first image.
 To add more slides, fill in `slideshow_2`, `slideshow_3`, etc.
 To add a caption under a slide, fill in `slideshow_caption_1`, `slideshow_caption_2`, etc.
-To remove a slide, delete the row or clear the value.
+To remove a slide, delete the row or clear the value. The other slides stay.
 
 **Two slideshow touches** (in `settings.csv`, on/off with `yes` / `no`):
 - `slideshow_hint` (default `yes`) — a faint `‹ ›` hint on the first slide showing it can be swiped. It disappears for good after the first swipe, arrow, or auto-advance.
@@ -100,20 +104,17 @@ Any valid CSS color works:
 
 ## Changing font
 
-Open `settings.csv`. Find the `# FONT` section.
+The fonts are stored on your own site, so no visitor data goes to Google (important in Germany).
+The site uses **Josefin Sans** everywhere. **Cormorant Garamond** is used on the legal pages and the "page not found" page.
 
-**To use a Google Font:**
-1. Go to [fonts.google.com](https://fonts.google.com)
-2. Pick a font → "Get font" → "Get embed code" → copy the `<link>` href URL
-3. Paste that URL into `font_url`
-4. Copy the CSS family string (e.g. `"Playfair Display", serif`) into `font_family`
+**To use another Google Font:**
+1. Find its exact name on [fonts.google.com](https://fonts.google.com)
+2. In a terminal, in the site folder, run `python scripts/get-font.py "Font Name"`
+3. Open `settings.csv`, find the `# FONT` section, and set `font_family` to what the script prints
 
-**To use system fonts** — clear `font_url` and set `font_family` to:
-`system-ui, -apple-system, sans-serif`
+Leave `font_url` empty. Pasting a Google link there would load the font from Google's servers.
 
-**`font_family` vs `font_family_display`** — `font_family` is the main font used everywhere; `font_family_display` is a second "display" font used *only* for the big name in the top-left and the artwork title in the lightbox (it's set to Cormorant Garamond, which is already self-hosted). Leave `font_family_display` empty to use the main font everywhere instead.
-
-**Self-hosting a new font** (so no data goes to Google — required in Germany): run `python scripts/get-font.py "Font Name"`, then set `font_family` to what it prints. This swaps the *main* font; the display font (Cormorant) is preserved automatically.
+**`font_family` vs `font_family_display`** — `font_family` is the main font; `font_family_display` is used only for your name at the top left and the artwork titles. Both are set to Josefin Sans now, so change both if you want one font everywhere, or clear `font_family_display` to always follow the main font.
 
 ---
 
@@ -193,13 +194,17 @@ Two finishing touches are always on (no setting needed): nav links draw an under
 ## Updating bio text
 
 Open `bio.csv`. Find the `bio_1`, `bio_2`, etc. rows. Edit the values.
-To add a new paragraph, add a new row: key = `bio_5` (or the next number), value = your text.
-To remove a paragraph, delete the row or clear the value.
+To add a new paragraph, add a new row: key = `bio_4` (or the next free number), value = your text.
+To remove a paragraph, delete the row or clear the value. The other paragraphs stay.
 
-**Portrait photo:** Set the `photo` key to the path of your portrait image, e.g. `images/portrait.webp`.
+**Photos in the text:** `image_1` is the path of the photo. The rows below it (`image_1_placement`, `image_1_after`, `image_1_width` …) set where and how big it is; each option is explained in `bio.csv`. For another photo, add `image_2` and so on.
 
-**Details sidebar** (Born, Education, etc.): Edit `detail_label_N` and `detail_value_N` rows.
-Add more by continuing the sequence: `detail_label_6` / `detail_value_6`, etc.
+**Studio slideshow:** `process_images` holds all photos in one cell, separated by a vertical bar `|`. Change the order by rearranging the list.
+
+**Education, exhibitions, collections:** add rows `education_3`, `exhibition_1`, `collection_5` and so on. Clear the matching heading row to hide a whole group.
+
+**Facts** (Born, Based, Materials): Edit `detail_label_N` and `detail_value_N` rows.
+Add more by continuing the sequence: `detail_label_4` / `detail_value_4`, etc.
 
 ---
 
@@ -231,7 +236,7 @@ Excel and Google Sheets handle this automatically when you type directly into a 
 
 Your photos are large (great for quality), but a phone doesn't need the full-size
 file to show a small thumbnail. So every time you run `deploy.bat`, the site
-automatically makes smaller versions of each image (480, 800 and 2000px wide) and
+automatically makes smaller versions of each image (480, 800, 2000 and 2560px wide) and
 serves the right size for each visitor's screen. A phone ends up loading a ~20 KB
 thumbnail instead of a 1.4 MB original — the gallery opens almost instantly.
 
@@ -248,6 +253,18 @@ A few things worth knowing:
 - Want the very smallest files (AVIF format)? Once, in a terminal, run
   `pip install pillow-avif-plugin` — then every future deploy adds AVIF on top
   automatically. Until then the site uses WebP + JPEG, which is already a big win.
+
+---
+
+## Hidden location data (automatic — nothing to do)
+
+Phones save the exact place a photo was taken inside the file. Anyone could read that
+from the photos on the site, so `deploy.bat` removes it from every photo before
+uploading. The picture itself doesn't change. This changes the files in the site
+folder, so keep your own originals elsewhere if you want to keep that information.
+
+If a file can't be cleaned (for example an iPhone HEIC photo or a video), the deploy
+stops, names the file, and uploads nothing. Export it as a JPEG and try again.
 
 ---
 
@@ -268,7 +285,7 @@ A few things worth knowing:
 | Change site name | `settings.csv` | `site_name` |
 | Change background color | `settings.csv` | `color_background` |
 | Change body font size | `settings.csv` | `font_size_body` |
-| Change font | `settings.csv` | `font_url` + `font_family` |
+| Change font | `settings.csv` | Run `scripts/get-font.py` first, then `font_family` |
 | Change grid to 2 columns | `settings.csv` | `grid_columns` → `2` |
 | Edit bio paragraphs | `bio.csv` | `bio_1`, `bio_2`, … |
 | Add a detail row (bio) | `bio.csv` | `detail_label_N` + `detail_value_N` |
